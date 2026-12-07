@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Does Your Organization Need a PMO? | Montague & Co.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', serif;
+    background: #f2ede0;
+    color: #13273f;
+    min-height: 100vh;
+  }
+
+  .hero {
+    background: #13273f;
+    color: white;
+    padding: 56px 24px 48px;
+    text-align: center;
+  }
+  .hero .tag {
+    display: inline-block;
+    background: #533146;
+    color: #f2ede0;
+    font-family: 'Arial', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 18px;
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero h1 em { color: #e7c7c8; font-style: italic; }
+  .hero p {
+    font-family: 'Arial', sans-serif;
+    font-size: 16px;
+    color: #bbb;
+    max-width: 520px;
+    margin: 0 auto 28px;
+    line-height: 1.6;
+  }
+  .hero .meta { font-family: 'Arial', sans-serif; font-size: 13px; color: #888; }
+
+  .progress-bar-wrap { background: #340d1a; padding: 16px 24px; }
+  .progress-label {
+    font-family: 'Arial', sans-serif;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 8px;
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .progress-bar { background: #4a1428; border-radius: 4px; height: 6px; max-width: 480px; margin: 0 auto; }
+  .progress-fill { background: #e7c7c8; height: 100%; border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+
+  .container { max-width: 680px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .question-block {
+    background: white;
+    border-radius: 8px;
+    padding: 32px;
+    margin-bottom: 20px;
+    border-left: 4px solid #e8e4de;
+    transition: border-color 0.2s;
+    display: none;
+  }
+  .question-block.active { display: block; }
+  .question-block.answered { border-left-color: #533146; }
+
+  .q-number { font-family: 'Arial', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #533146; margin-bottom: 10px; }
+  .q-text { font-size: 19px; font-weight: 400; line-height: 1.4; margin-bottom: 24px; color: #13273f; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+    border: 1.5px solid #e8e4de; border-radius: 6px; cursor: pointer;
+    transition: all 0.2s; font-family: 'Arial', sans-serif; font-size: 14px; color: #444; line-height: 1.4;
+  }
+  .option:hover { border-color: #533146; background: #f5f0e8; }
+  .option.selected { border-color: #533146; background: #f5f0e8; color: #13273f; font-weight: 600; }
+
+  .option-dot {
+    width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ccc;
+    flex-shrink: 0; margin-top: 1px; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .option.selected .option-dot { border-color: #533146; background: #533146; }
+  .option.selected .option-dot::after { content: ''; width: 6px; height: 6px; background: white; border-radius: 50%; }
+
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; }
+  .btn { font-family: 'Arial', sans-serif; font-size: 14px; font-weight: 600; padding: 12px 28px; border-radius: 4px; border: none; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px; }
+  .btn-primary { background: #13273f; color: white; }
+  .btn-primary:hover { background: #340d1a; }
+  .btn-primary:disabled { background: #ccc; cursor: default; }
+  .btn-ghost { background: transparent; color: #888; border: 1.5px solid #ddd; }
+  .btn-ghost:hover { border-color: #aaa; color: #555; }
+  .btn-gold { background: #533146; color: #f2ede0; }
+  .btn-gold:hover { background: #3d2238; }
+
+  .results { display: none; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+  .results-header { background: #13273f; padding: 40px 40px 36px; text-align: center; color: white; }
+  .results-header .score-label { font-family: 'Arial', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8298b0; margin-bottom: 12px; }
+  .score-circle { width: 100px; height: 100px; border-radius: 50%; background: #340d1a; border: 3px solid #e7c7c8; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 20px; }
+  .score-number { font-size: 32px; font-weight: 400; color: #e7c7c8; line-height: 1; }
+  .score-max { font-family: 'Arial', sans-serif; font-size: 11px; color: #888; }
+  .results-header h2 { font-size: 26px; font-weight: 400; margin-bottom: 8px; }
+  .results-header .verdict { font-family: 'Arial', sans-serif; font-size: 14px; color: #e7c7c8; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; }
+
+  .results-body { padding: 36px 40px 40px; }
+  .results-body h3 { font-size: 20px; font-weight: 400; margin-bottom: 14px; color: #13273f; }
+  .results-body p { font-family: 'Arial', sans-serif; font-size: 15px; color: #555; line-height: 1.7; margin-bottom: 20px; }
+
+  .signals-list { background: #f2ede0; border-radius: 6px; padding: 20px 24px; margin-bottom: 28px; }
+  .signals-list h4 { font-family: 'Arial', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #888; margin-bottom: 14px; }
+  .signal-item { display: flex; gap: 10px; font-family: 'Arial', sans-serif; font-size: 14px; color: #444; line-height: 1.5; margin-bottom: 10px; }
+  .signal-item::before { content: '→'; color: #533146; flex-shrink: 0; }
+
+  .cta-box { background: #13273f; border-radius: 6px; padding: 32px; text-align: center; color: white; }
+  .cta-box h3 { font-size: 22px; font-weight: 400; margin-bottom: 10px; color: white; }
+  .cta-box p { font-family: 'Arial', sans-serif; font-size: 14px; color: #bbb; margin-bottom: 24px; line-height: 1.6; }
+  .cta-box .cta-sub { font-family: 'Arial', sans-serif; font-size: 12px; color: #666; margin-top: 14px; margin-bottom: 0; }
+
+  .brand-footer { text-align: center; padding: 32px 24px; font-family: 'Arial', sans-serif; font-size: 12px; color: #aaa; letter-spacing: 1px; text-transform: uppercase; }
+
+  @media (max-width: 480px) {
+    .question-block, .results-body, .results-header { padding: 24px 20px; }
+    .cta-box { padding: 24px 20px; }
+  }
+
+  /* ── Email Gate ─────────────────────────────────────────────── */
+  .gate-overlay { display:none; position:fixed; inset:0; background:rgba(19,39,63,0.88); z-index:200; align-items:center; justify-content:center; padding:24px; }
+  .gate-overlay.active { display:flex; }
+  .gate-box { background:white; border-radius:8px; padding:40px; max-width:420px; width:100%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+  .gate-tag { display:inline-block; background:#533146; color:#f2ede0; font-family:'Arial',sans-serif; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; padding:6px 14px; border-radius:2px; margin-bottom:20px; }
+  .gate-box h2 { font-size:22px; color:#13273f; font-weight:400; margin-bottom:10px; }
+  .gate-box > p { font-family:'Arial',sans-serif; font-size:14px; color:#666; margin-bottom:24px; line-height:1.6; }
+  .gate-input { width:100%; padding:12px 16px; border:1.5px solid #e8e4de; border-radius:4px; font-family:'Arial',sans-serif; font-size:14px; color:#13273f; margin-bottom:12px; outline:none; box-sizing:border-box; transition:border-color 0.2s; }
+  .gate-input:focus { border-color:#533146; }
+  .gate-error { font-family:'Arial',sans-serif; font-size:12px; color:#c0392b; margin-bottom:10px; display:none; }
+  .gate-status { font-family:'Arial',sans-serif; font-size:12px; color:#aaa; margin-top:12px; min-height:16px; }
+
+      .brand-logo {
+        display: block;
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 20px;
+        border-radius: 8px;
+        opacity: 0.95;
+      }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="tag">Free Self-Assessment</div>
+  <h1>Does Your Organization Have the Structure to <em>Manage Its Programs Effectively?</em></h1>
+  <p>8 questions. 3 minutes. Find out if your organization has the program infrastructure to deliver on its mission.</p>
+  <div class="meta">For nonprofit leaders and executive directors</div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-label" id="progressLabel">Question 1 of 8</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="container">
+
+  <div id="questionsSection">
+
+    <div class="question-block active" data-q="1">
+      <div class="q-number">Question 1 of 8</div>
+      <div class="q-text">How many active programs or initiatives is your organization running at any given time?</div>
+      <div class="options">
+        <div class="option" data-value="0"><div class="option-dot"></div>1–3 — small, manageable volume</div>
+        <div class="option" data-value="1"><div class="option-dot"></div>4–8 — a meaningful portfolio starting to require coordination</div>
+        <div class="option" data-value="2"><div class="option-dot"></div>9–15 — complex enough that we're struggling to keep track</div>
+        <div class="option" data-value="3"><div class="option-dot"></div>15+ — or we honestly don't know the exact number</div>
+      </div>
+      <div class="nav-row">
+        <span></span>
+        <button class="btn btn-primary next-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div class="question-block" data-q="2">
+      <div class="q-number">Question 2 of 8</div>
+      <div class="q-text">How does your organization prioritize programs when staff capacity is limited?</div>
+      <div class="options">
+        <div class="option" data-value="0"><div class="option-dot"></div>We have a clear prioritization framework tied to our strategic plan and mission</div>
+        <div class="option" data-value="1"><div class="option-dot"></div>The board or ED makes the calls, but it's not always transparent to the team</div>
+        <div class="option" data-value="2"><div class="option-dot"></div>The most urgent or loudest need usually wins — it's reactive</div>
+        <div class="option" data-value="3"><div class="option-dot"></div>We try to do everything and regularly burn out staff in the process</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost back-btn">← Back</button>
+        <button class="btn btn-primary next-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div class="question-block" data-q="3">
+      <div class="q-number">Question 3 of 8</div>
+      <div class="q-text">How visible is your program portfolio to your board at any given moment?</div>
+      <div class="options">
+        <div class="option" data-value="0"><div class="option-dot"></div>The board has a real-time view of all active programs and their status</div>
+        <div class="option" data-value="1"><div class="option-dot"></div>We get a reasonable picture through regular reporting, but there are gaps</div>
+        <div class="option" data-value="2"><div class="option-dot"></div>The board often doesn't know what's actually happening across programs</div>
+        <div class="option" data-value="3"><div class="option-dot"></div>The board has very little visibility into how programs are progressing</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost back-btn">← Back</button>
+        <button class="btn btn-primary next-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div class="question-block" data-q="4">
+      <div class="q-number">Question 4 of 8</div>
+      <div class="q-text">How are shared resources — staff time, budget, volunteers — allocated across programs?</div>
+      <div class="options">
+        <div class="option" data-value="0"><div class="option-dot"></div>We have a resource planning process that balances capacity across all programs</div>
+        <div class="option" data-value="1"><div class="option-dot"></div>Managers coordinate informally — it works but causes occasional conflicts</div>
+        <div class="option" data-value="2"><div class="option-dot"></div>People are regularly stretched across multiple programs without a clear system</div>
+        <div class="option" data-value="3"><div class="option-dot"></div>Staff are routinely over-committed and programs suffer as a result</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost back-btn">← Back</button>
+        <button class="btn btn-primary next-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div class="question-block" data-q="5">
+      <div class="q-number">Question 5 of 8</div>
+      <div class="q-text">How standardized is the way programs are managed across your organization?</div>
+      <div class="options">
+        <div class="option" data-value="0"><div class="option-dot"></div>We have documented standards that most teams follow consistently</div>
+        <div class="option" data-value="1"><div class="option-dot"></div>There are some shared practices, but every team does things a bit differently</div>
+        <div class="option" data-value="2"><div class="option-dot"></div>It's largely inconsistent — different tools, different processes, different reporting</div>
+        <div class="option" data-value="3"><div class="option-dot"></div>There are no real standards — it's however each person manages things</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost back-btn">← Back</button>
+        <button class="btn btn-primary next-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div class="question-block" data-q="6">
+      <div class="q-number">Question 6 of 8</div>
+      <div class="q-text">How well does your organization connect program activity to your mission and strategic goals?</div>
+      <div class="options">
+        <div class="option" data-value="0"><div class="option-dot"></div>Every program clearly ties to a strategic objective — it's how we select them</div>
+        <div class="option" data-value="1"><div class="option-dot"></div>Most programs are mission-aligned, but the connection isn't always explicit</div>
+        <div class="option" data-value="2"><div class="option-dot"></div>We often take on programs without a clear line back to strategy or mission</div>
+        <div class="option" data-value="3"><div class="option-dot"></div>We say yes to opportunities as they come — strategic alignment isn't a filter</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost back-btn">← Back</button>
+        <button class="btn btn-primary next-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div class="question-block" data-q="7">
+      <div class="q-number">Question 7 of 8</div>
+      <div class="q-text">Do you have a dedicated person or function managing program delivery across the organization?</div>
+      <div class="options">
+        <div class="option" data-value="0"><div class="option-dot"></div>Yes — we have a PMO or equivalent function with clear ownership</div>
+        <div class="option" data-value="1"><div class="option-dot"></div>Someone does some of this work, but it's informal and not their full role</div>
+        <div class="option" data-value="2"><div class="option-dot"></div>No — program coordination falls to whoever has capacity at the time</div>
+        <div class="option" data-value="3"><div class="option-dot"></div>No — and it regularly falls to the Executive Director by default</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost back-btn">← Back</button>
+        <button class="btn btn-primary next-btn" disabled>Next →</button>
+      </div>
+    </div>
+
+    <div class="question-block" data-q="8">
+      <div class="q-number">Question 8 of 8</div>
+      <div class="q-text">How confident are you that your current program structure can support your organization's growth?</div>
+      <div class="options">
+        <div class="option" data-value="0"><div class="option-dot"></div>Very confident — our systems and capacity are built to scale</div>
+        <div class="option" data-value="1"><div class="option-dot"></div>Somewhat — we're managing now but would struggle with significant growth</div>
+        <div class="option" data-value="2"><div class="option-dot"></div>Not confident — we're already stretched and growth would break us</div>
+        <div class="option" data-value="3"><div class="option-dot"></div>We know our structure isn't sustainable but haven't had time to address it</div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost back-btn">← Back</button>
+        <button class="btn btn-gold" id="seeResultsBtn" disabled>See My Results</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="resultsSection">
+    <div class="results-header">
+      <div class="score-label">Your Score</div>
+      <div class="score-circle">
+        <div class="score-number" id="scoreDisplay">0</div>
+        <div class="score-max">out of 24</div>
+      </div>
+      <div class="verdict" id="verdictDisplay"></div>
+      <h2 id="resultTitle"></h2>
+    </div>
+    <div class="results-body">
+      <h3 id="resultSubtitle"></h3>
+      <p id="resultParagraph"></p>
+      <div class="signals-list" id="signalsList">
+        <h4>What to Consider Next</h4>
+        <div id="signalsContent"></div>
+      </div>
+      <div class="cta-box">
+        <h3>Not sure what program structure your nonprofit actually needs?</h3>
+        <p>Montague &amp; Co. helps nonprofit leaders build the program infrastructure to deliver on their mission — right-sized for where you are today and where you're headed.</p>
+        <a href="mailto:aniqah.montague@gmail.com?subject=Discovery Call - Program Structure Assessment" style="text-decoration:none;">
+          <button class="btn btn-gold" style="font-size:15px; padding:14px 36px;">Book a Free Discovery Call</button>
+        </a>
+        <p class="cta-sub">No pressure. 30 minutes. Leave with clarity on your next step.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="brand-footer">Montague &amp; Co. · Boutique Project Management Consulting</div>
+</div>
+
+<div class="gate-overlay" id="gateOverlay">
+  <div class="gate-box">
+    <div class="gate-tag">Almost there</div>
+    <h2>Get your personalized results</h2>
+    <p>Enter your details to unlock your score and see what it means for your organization.</p>
+    <input type="text" class="gate-input" id="gateName" placeholder="Your full name" />
+    <input type="email" class="gate-input" id="gateEmail" placeholder="Your work email" />
+    <div class="gate-error" id="gateError">Please enter your name and a valid email.</div>
+    <button class="btn btn-gold" id="gateSubmitBtn" style="width:100%;font-size:15px;padding:14px;">See My Results →</button>
+    <p class="gate-status" id="gateStatus"></p>
+  </div>
+</div>
+
+<script>
+  const SHEET_ENDPOINT = 'YOUR_APPS_SCRIPT_URL_HERE';
+  const SCORECARD_NAME = 'Does Your Organization Have the Structure to Manage Its Programs Effectively?';
+
+  const questions = document.querySelectorAll('.question-block');
+  let currentQ = 0;
+  const scores = new Array(8).fill(null);
+
+  function updateProgress() {
+    const fill = document.getElementById('progressFill');
+    const label = document.getElementById('progressLabel');
+    const progress = ((currentQ) / 8) * 100;
+    fill.style.width = progress + '%';
+    if (currentQ < 8) {
+      label.textContent = `Question ${currentQ + 1} of 8`;
+    } else {
+      label.textContent = 'Assessment Complete';
+      fill.style.width = '100%';
+    }
+  }
+
+  function showQuestion(index) {
+    questions.forEach((q, i) => { q.classList.remove('active'); if (i === index) q.classList.add('active'); });
+    currentQ = index;
+    updateProgress();
+  }
+
+  questions.forEach((block, qi) => {
+    const options = block.querySelectorAll('.option');
+    const nextBtn = block.querySelector('.next-btn');
+    const backBtn = block.querySelector('.back-btn');
+    const seeBtn = document.getElementById('seeResultsBtn');
+
+    options.forEach(opt => {
+      opt.addEventListener('click', () => {
+        options.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        scores[qi] = parseInt(opt.dataset.value);
+        block.classList.add('answered');
+        if (nextBtn) nextBtn.disabled = false;
+        if (qi === 7 && seeBtn) seeBtn.disabled = false;
+      });
+    });
+
+    if (nextBtn) nextBtn.addEventListener('click', () => { if (qi + 1 < questions.length) showQuestion(qi + 1); });
+    if (backBtn) backBtn.addEventListener('click', () => { if (qi > 0) showQuestion(qi - 1); });
+  });
+
+  document.getElementById('seeResultsBtn').addEventListener('click', () => {
+    document.getElementById('gateOverlay').classList.add('active');
+    document.getElementById('gateName').focus();
+  });
+
+  document.getElementById('gateSubmitBtn').addEventListener('click', async () => {
+    const name = document.getElementById('gateName').value.trim();
+    const email = document.getElementById('gateEmail').value.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const errEl = document.getElementById('gateError');
+    const statusEl = document.getElementById('gateStatus');
+    const submitBtn = document.getElementById('gateSubmitBtn');
+    if (!name || !emailOk) { errEl.style.display = 'block'; return; }
+    errEl.style.display = 'none';
+    statusEl.textContent = 'Saving…';
+    submitBtn.disabled = true;
+    const total = scores.reduce((a, b) => (b !== null ? a + b : a), 0);
+    try {
+      if (SHEET_ENDPOINT && SHEET_ENDPOINT !== 'YOUR_APPS_SCRIPT_URL_HERE') {
+        await fetch(SHEET_ENDPOINT, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, scorecard: SCORECARD_NAME, score: total, date: new Date().toLocaleDateString('en-GB') })
+        });
+      }
+    } catch (_) {}
+    document.getElementById('gateOverlay').classList.remove('active');
+    showResults();
+  });
+
+  function showResults() {
+    const total = scores.reduce((a, b) => (b !== null ? a + b : a), 0);
+    document.getElementById('questionsSection').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'block';
+    document.getElementById('scoreDisplay').textContent = total;
+    document.getElementById('progressLabel').textContent = 'Assessment Complete';
+    document.getElementById('progressFill').style.width = '100%';
+
+    let verdict, title, subtitle, para, signals;
+
+    if (total <= 5) {
+      verdict = 'Not Yet';
+      title = 'A formal PMO structure isn\'t your priority right now.';
+      subtitle = 'But lay the groundwork before you need it.';
+      para = 'Your organization is managing well at its current scale. The opportunity is to put light infrastructure in place before the next phase of growth demands it — because nonprofits that build good program delivery habits early rarely end up in mission-delivery crisis.';
+      signals = ['Document your current program intake and prioritization process now', 'Assign informal PMO responsibilities to a specific role before you outgrow your current setup', 'Revisit this assessment in 6 months — growth changes the answer quickly'];
+    } else if (total <= 11) {
+      verdict = 'Getting There';
+      title = 'You\'re managing programs — but without consistent structure.';
+      subtitle = 'A lightweight PMO framework could change everything.';
+      para = 'You\'re not in crisis, but you\'re feeling the friction that comes with growing complexity. A lightweight PMO structure — not a bureaucratic one — would give you program visibility, clearer prioritization, and resource allocation you can actually trust. The window to build this well is now, before the next growth phase makes it harder.';
+      signals = ['Start with a simple program dashboard and a resource allocation process', 'Define program intake criteria so not everything is automatically a priority', 'Consider whether you need fractional PMO support before committing to a full hire'];
+    } else if (total <= 17) {
+      verdict = 'Ready Now';
+      title = 'Your organization needs program structure — and likely needed it yesterday.';
+      subtitle = 'The absence of structure is costing you mission impact.';
+      para = 'Your program complexity, resource conflicts, and lack of standardization are clear signals that informal coordination is no longer enough. A PMO will give your organization the visibility, governance, and capacity management it needs to deliver on its mission without burning out your team.';
+      signals = ['Start with a program review to understand what\'s actually in flight', 'Build a resource allocation model before your next planning cycle', 'Define what PMO governance should look like for your organization\'s size and structure'];
+    } else {
+      verdict = 'Overdue';
+      title = 'Your program delivery challenges are a mission risk.';
+      subtitle = 'A PMO isn\'t optional at this stage — it\'s infrastructure.';
+      para = 'Without structure, you\'re burning out staff, missing opportunities, and limiting what your organization can achieve. The complexity you\'re operating in requires more than a process improvement — it requires a structural change to how programs are selected, resourced, and governed.';
+      signals = ['Prioritize a PMO build as a strategic initiative, not a side project', 'Consider bringing in expert support to design the right model for your nonprofit context', 'Align your board on what success looks like before you start building'];
+    }
+
+    document.getElementById('verdictDisplay').textContent = verdict;
+    document.getElementById('resultTitle').textContent = title;
+    document.getElementById('resultSubtitle').textContent = subtitle;
+    document.getElementById('resultParagraph').textContent = para;
+    document.getElementById('signalsContent').innerHTML = signals.map(s => `<div class="signal-item">${s}</div>`).join('');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  updateProgress();
+</script>
+</body>
+</html>
